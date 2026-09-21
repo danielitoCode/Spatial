@@ -15,6 +15,18 @@ enum class MeshDrawMode {
  * Pure mesh description. Vertices are packed as x/y/z triples; indices address vertices.
  *
  * This is the common exchange format between geometry loaders (glTF, OBJ) and the renderer.
+ *
+ * **Thread-safety / immutability contract:**
+ * Although [FloatArray] and [IntArray] are mutable by reference, callers **must not** modify
+ * [vertices], [indices], [normals], or [texCoords] after constructing a [MeshData] instance —
+ * especially after publishing it to [com.elitec.spatial_geometry.GlobalMeshRegistry].
+ *
+ * The renderer reads these arrays from the GL thread (inside `onDrawFrame`) without
+ * synchronization, relying on this write-once convention. Violating it causes undefined
+ * behavior (data races, corrupt geometry, driver crashes).
+ *
+ * All internal factory functions ([normalizedToUnitCube], parser outputs) always return
+ * fresh arrays and never alias caller-owned buffers, preserving this invariant.
  */
 data class MeshData(
     val vertices: FloatArray,

@@ -75,4 +75,4 @@ internal fun ModelSceneElement(
     }
 }
 
-private val LocalSceneContentScope = compositionLocalOf<SceneContentScope?> { null }
+internal val LocalSceneContentScope = compositionLocalOf<SceneContentScope?> { null }

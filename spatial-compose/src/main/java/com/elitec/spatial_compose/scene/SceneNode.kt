@@ -30,4 +30,14 @@ internal sealed class SceneNode {
         val meshId: String,
         override val modifier: Modifier3D = Modifier3D.Default,
     ) : SceneNode()
+
+    /**
+     * A grouping node representing a collection of children with an optional group transform.
+     * Used by layout containers like Row3D, Column3D, Stack3D, and Box3D.
+     */
+    @Immutable
+    internal data class Group(
+        val children: List<SceneNode>,
+        override val modifier: Modifier3D = Modifier3D.Default,
+    ) : SceneNode()
 }

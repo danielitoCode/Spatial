@@ -34,9 +34,9 @@ public interface SceneRenderHost {
 
 internal fun SceneRenderHost.renderSceneFrame(
     nodes: List<RenderableNode>,
-    lights: List<LightData> = emptyList(),
     cameraSnapshot: CameraSnapshot,
     clearColor: Color4 = Color4.BLACK,
+    lights: List<LightData> = emptyList(),
 ) {
     updateScene(nodes)
     updateLights(lights)

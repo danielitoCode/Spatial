@@ -6,11 +6,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Public mesh ids kept aligned with Element.Cube, Element.Sphere and Element.Plane. */
+/** Public mesh ids kept aligned with Element.Cube, Element.Sphere, Element.Plane and Element.Cylinder. */
 object PrimitiveMeshIds {
     const val Cube = "Cube"
     const val Sphere = "Sphere"
     const val Plane = "Plane"
+    const val Cylinder = "Cylinder"
 }
 
 /**
@@ -83,6 +84,7 @@ class PrimitiveMeshRegistry(
             PrimitiveMeshIds.Cube to createCube(),
             PrimitiveMeshIds.Sphere to createSphere(),
             PrimitiveMeshIds.Plane to createPlane(),
+            PrimitiveMeshIds.Cylinder to createCylinder(),
         )
     }
 }
@@ -175,3 +177,84 @@ private const val DefaultSphereLatitudeSegments = 16
 private const val DefaultSphereLongitudeSegments = 24
 private const val MinimumSphereLatitudeSegments = 2
 private const val MinimumSphereLongitudeSegments = 3
+
+/**
+ * Creates a unit cylinder centered at the origin.
+ *
+ * The cylinder spans [-0.5, 0.5] on the Y axis and has a radius of 0.5 on X/Z,
+ * keeping framing consistent with [createCube] and [createSphere] under [Modifier3D.size].
+ *
+ * Geometry includes the lateral surface plus filled top and bottom caps.
+ *
+ * @param radiusSegments Number of triangular slices around the circumference (≥ 3).
+ */
+fun createCylinder(
+    radiusSegments: Int = DefaultCylinderRadiusSegments,
+): MeshData {
+    require(radiusSegments >= MinimumCylinderRadiusSegments) {
+        "Cylinder requires at least $MinimumCylinderRadiusSegments radius segments."
+    }
+
+    val vertices = ArrayList<Float>()
+    val indices = ArrayList<Int>()
+
+    val radius = CylinderRadius
+    val halfHeight = CylinderHalfHeight
+    val twoPi = (2.0 * PI).toFloat()
+
+    // ── Lateral ring vertices ─────────────────────────────────────────────
+    // Bottom ring (y = -halfHeight), then top ring (y = +halfHeight)
+    for (ring in 0..1) {
+        val y = if (ring == 0) -halfHeight else halfHeight
+        for (seg in 0 until radiusSegments) {
+            val angle = twoPi * seg / radiusSegments
+            vertices += (radius * cos(angle))
+            vertices += y
+            vertices += (radius * sin(angle))
+        }
+    }
+    // Bottom ring base index = 0
+    // Top ring base index    = radiusSegments
+
+    // Lateral faces — two triangles per quad between bottom[i] and top[i]
+    for (seg in 0 until radiusSegments) {
+        val next = (seg + 1) % radiusSegments
+        val b0 = seg
+        val b1 = next
+        val t0 = radiusSegments + seg
+        val t1 = radiusSegments + next
+        // Triangle 1
+        indices += b0; indices += b1; indices += t0
+        // Triangle 2
+        indices += b1; indices += t1; indices += t0
+    }
+
+    // ── Cap vertices ─────────────────────────────────────────────────────
+    // Bottom cap center
+    val bottomCenterIdx = vertices.size / MeshData.CoordinatesPerVertex
+    vertices += 0f; vertices += -halfHeight; vertices += 0f
+    // Top cap center
+    val topCenterIdx = bottomCenterIdx + 1
+    vertices += 0f; vertices += halfHeight; vertices += 0f
+
+    // Bottom cap triangles (winding: CCW when viewed from below)
+    for (seg in 0 until radiusSegments) {
+        val next = (seg + 1) % radiusSegments
+        indices += bottomCenterIdx; indices += next; indices += seg
+    }
+    // Top cap triangles (winding: CCW when viewed from above)
+    for (seg in 0 until radiusSegments) {
+        val next = (seg + 1) % radiusSegments
+        indices += topCenterIdx; indices += (radiusSegments + seg); indices += (radiusSegments + next)
+    }
+
+    return MeshData(
+        vertices = vertices.toFloatArray(),
+        indices = indices.toIntArray(),
+    )
+}
+
+private const val CylinderRadius = 0.5f
+private const val CylinderHalfHeight = 0.5f
+private const val DefaultCylinderRadiusSegments = 24
+private const val MinimumCylinderRadiusSegments = 3

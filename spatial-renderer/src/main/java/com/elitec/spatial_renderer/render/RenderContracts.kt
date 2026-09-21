@@ -34,7 +34,6 @@ interface GpuResourceHandle {
 data class RenderFrame(
     val frameTimeNanos: Long,
     val nodes: List<RenderableNode> = emptyList(),
-    val lights: List<LightData> = emptyList(),
     val resources: List<GpuResourceHandle> = emptyList(),
     val cameraState: CameraSnapshot = CameraSnapshot(),
     val clearColor: Color4 = Color4.TRANSPARENT,

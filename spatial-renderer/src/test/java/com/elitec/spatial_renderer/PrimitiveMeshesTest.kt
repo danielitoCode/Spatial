@@ -8,6 +8,7 @@ import com.elitec.spatial_renderer.gl.UnknownPrimitiveMeshException
 import com.elitec.spatial_renderer.gl.createCube
 import com.elitec.spatial_renderer.gl.createPlane
 import com.elitec.spatial_renderer.gl.createSphere
+import com.elitec.spatial_renderer.gl.createCylinder
 import com.elitec.spatial_renderer.gl.toMeshBufferAttributeAvailability
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,6 +51,19 @@ class PrimitiveMeshesTest {
     }
 
     @Test
+    fun cylinder_hasExpectedVerticesAndIndices() {
+        val segments = 8
+        val cylinder = createCylinder(radiusSegments = segments)
+
+        val expectedVertices = segments * 2 + 2
+        val expectedIndices = segments * 12
+        assertEquals(expectedVertices, cylinder.vertexCount)
+        assertEquals(expectedIndices, cylinder.indexCount)
+        assertEquals(MeshDrawMode.Triangles, cylinder.drawMode)
+        assertTrue(cylinder.indices.all { it in 0 until cylinder.vertexCount })
+    }
+
+    @Test
     fun meshDataRejectsInvalidPackingAndIndices() {
         assertThrows(IllegalArgumentException::class.java) {
             MeshData(vertices = floatArrayOf(0f, 1f))
@@ -66,9 +80,11 @@ class PrimitiveMeshesTest {
         assertTrue(registry.contains(PrimitiveMeshIds.Cube))
         assertTrue(registry.contains(PrimitiveMeshIds.Sphere))
         assertTrue(registry.contains(PrimitiveMeshIds.Plane))
+        assertTrue(registry.contains(PrimitiveMeshIds.Cylinder))
         assertFalse(registry.contains("Unknown"))
         assertEquals(8, registry.resolve(PrimitiveMeshIds.Cube).vertexCount)
         assertEquals(4, registry.resolve(PrimitiveMeshIds.Plane).vertexCount)
+        assertTrue(registry.resolve(PrimitiveMeshIds.Cylinder).vertexCount > 0)
     }
 
     @Test

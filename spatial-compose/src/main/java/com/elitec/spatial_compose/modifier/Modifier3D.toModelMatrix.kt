@@ -92,9 +92,9 @@ private fun rotationZMatrix(angle: Angle?): FloatArray {
     }
 }
 
-private fun identityMatrix(): FloatArray = FloatArray(16) { index -> if (index % 5 == 0) 1f else 0f }
+internal fun identityMatrix(): FloatArray = FloatArray(16) { index -> if (index % 5 == 0) 1f else 0f }
 
-private fun FloatArray.multiply(other: FloatArray): FloatArray {
+internal fun FloatArray.multiply(other: FloatArray): FloatArray {
     val result = FloatArray(16)
     for (column in 0 until 4) {
         for (row in 0 until 4) {

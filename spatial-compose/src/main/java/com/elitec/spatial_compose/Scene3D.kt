@@ -16,6 +16,13 @@ import com.elitec.spatial_compose.scene.SceneGestures as CoreSceneGestures
 import com.elitec.spatial_compose.state.CameraState as CoreCameraState
 import com.elitec.spatial_compose.state.rememberCameraState as rememberCoreCameraState
 import com.elitec.spatial_compose.scene.SceneRenderHostFactory as CoreSceneRenderHostFactory
+import com.elitec.spatial_compose.layout.Alignment3D as CoreAlignment3D
+import com.elitec.spatial_compose.layout.Row3D as CoreRow3D
+import com.elitec.spatial_compose.layout.Column3D as CoreColumn3D
+import com.elitec.spatial_compose.layout.Stack3D as CoreStack3D
+import com.elitec.spatial_compose.layout.Box3D as CoreBox3D
+import com.elitec.spatial_units.Distance
+import com.elitec.spatial_units.meters
 
 /**
  * Core #1 exposes its Compose scene API from the root `com.elitec.spatial_compose` package.
@@ -38,6 +45,11 @@ public object Element {
     @Composable
     public fun Plane(modifier: Modifier3D = Modifier3D.Default) {
         CoreElement.Plane(modifier = modifier)
+    }
+
+    @Composable
+    public fun Cylinder(modifier: Modifier3D = Modifier3D.Default) {
+        CoreElement.Cylinder(modifier = modifier)
     }
 
     /**
@@ -146,3 +158,86 @@ public fun rememberCameraState(
     pitch = pitch,
     zoom = zoom,
 )
+
+/** Root-package export for 3D layout alignment policies. */
+public typealias Alignment3D = CoreAlignment3D
+
+/**
+ * Arranges 3D elements sequentially along the horizontal **X** axis.
+ */
+@Composable
+public fun Row3D(
+    modifier: Modifier3D = Modifier3D.Default,
+    spacing: Distance = 0f.meters,
+    verticalAlignment: Alignment3D = Alignment3D.Center,
+    depthAlignment: Alignment3D = Alignment3D.Center,
+    content: @Composable () -> Unit,
+) {
+    CoreRow3D(
+        modifier = modifier,
+        spacing = spacing,
+        verticalAlignment = verticalAlignment,
+        depthAlignment = depthAlignment,
+        content = content,
+    )
+}
+
+/**
+ * Arranges 3D elements sequentially along the vertical **Y** axis.
+ */
+@Composable
+public fun Column3D(
+    modifier: Modifier3D = Modifier3D.Default,
+    spacing: Distance = 0f.meters,
+    horizontalAlignment: Alignment3D = Alignment3D.Center,
+    depthAlignment: Alignment3D = Alignment3D.Center,
+    content: @Composable () -> Unit,
+) {
+    CoreColumn3D(
+        modifier = modifier,
+        spacing = spacing,
+        horizontalAlignment = horizontalAlignment,
+        depthAlignment = depthAlignment,
+        content = content,
+    )
+}
+
+/**
+ * Arranges 3D elements sequentially along the depth **Z** axis.
+ */
+@Composable
+public fun Stack3D(
+    modifier: Modifier3D = Modifier3D.Default,
+    spacing: Distance = 0f.meters,
+    horizontalAlignment: Alignment3D = Alignment3D.Center,
+    verticalAlignment: Alignment3D = Alignment3D.Center,
+    content: @Composable () -> Unit,
+) {
+    CoreStack3D(
+        modifier = modifier,
+        spacing = spacing,
+        horizontalAlignment = horizontalAlignment,
+        verticalAlignment = verticalAlignment,
+        content = content,
+    )
+}
+
+/**
+ * Overlays 3D elements in the same coordinate space, aligned to their bounding boxes.
+ */
+@Composable
+public fun Box3D(
+    modifier: Modifier3D = Modifier3D.Default,
+    horizontalAlignment: Alignment3D = Alignment3D.Center,
+    verticalAlignment: Alignment3D = Alignment3D.Center,
+    depthAlignment: Alignment3D = Alignment3D.Center,
+    content: @Composable () -> Unit,
+) {
+    CoreBox3D(
+        modifier = modifier,
+        horizontalAlignment = horizontalAlignment,
+        verticalAlignment = verticalAlignment,
+        depthAlignment = depthAlignment,
+        content = content,
+    )
+}

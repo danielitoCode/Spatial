@@ -26,6 +26,11 @@ object Element {
     }
 
     @Composable
+    fun Cylinder(modifier: Modifier3D = Modifier3D.Default) {
+        SceneElement(shape = PrimitiveShape.Cylinder, modifier = modifier)
+    }
+
+    @Composable
     fun Model(model: ModelResource, modifier: Modifier3D = Modifier3D.Default) {
         ModelSceneElement(model = model, modifier = modifier)
     }

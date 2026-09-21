@@ -60,7 +60,6 @@ class SpatialRuntime(
             RenderFrame(
                 frameTimeNanos = snapshot.frameTimeNanos,
                 nodes = nodes,
-                lights = lights,
                 cameraState = cameraRuntime.snapshot(),
                 clearColor = snapshot.clearColor,
             )

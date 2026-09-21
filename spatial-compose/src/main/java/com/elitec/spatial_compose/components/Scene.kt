@@ -26,6 +26,7 @@ import com.elitec.spatial_compose.scene.SceneRenderHostFactory
 import com.elitec.spatial_compose.scene.SceneRenderHostHolder
 import com.elitec.spatial_compose.scene.rememberSceneGraph
 import com.elitec.spatial_compose.scene.renderSceneFrame
+import com.elitec.spatial_compose.scene.flattenToRenderableNodes
 import com.elitec.spatial_compose.scene.toRenderableNode
 import com.elitec.spatial_compose.state.CameraState
 import com.elitec.spatial_compose.state.rememberCameraState
@@ -41,7 +42,7 @@ fun Scene(
     content: @Composable () -> Unit,
 ) {
     val sceneNodes = rememberSceneGraph(content)
-    val renderableNodes = sceneNodes.map(SceneNode::toRenderableNode)
+    val renderableNodes = sceneNodes.flatMap(SceneNode::flattenToRenderableNodes)
     if (BuildConfig.DEBUG) {
         Log.d(
             TAG,

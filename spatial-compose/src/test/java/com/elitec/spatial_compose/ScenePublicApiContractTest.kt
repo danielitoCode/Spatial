@@ -99,6 +99,11 @@ class ScenePublicApiContractTest {
             "rememberCameraState",
             "ModelResource",
             "rememberModel",
+            "Alignment3D",
+            "Row3D",
+            "Column3D",
+            "Stack3D",
+            "Box3D",
         )
         val internalSymbols = setOf(
             "Vec3Distance",

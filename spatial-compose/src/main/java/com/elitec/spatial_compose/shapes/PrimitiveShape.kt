@@ -4,4 +4,5 @@ internal enum class PrimitiveShape {
     Cube,
     Sphere,
     Plane,
+    Cylinder,
 }
