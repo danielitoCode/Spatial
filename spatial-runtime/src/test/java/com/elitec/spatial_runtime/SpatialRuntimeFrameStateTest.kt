@@ -1,8 +1,8 @@
 package com.elitec.spatial_runtime
 
-
 import com.elitec.spatial_camera.camera.SpatialCamera
 import com.elitec.spatial_core.camera.CameraSnapshot
+import com.elitec.spatial_core.scene.LightData
 import com.elitec.spatial_core.scene.RenderableNode
 import com.elitec.spatial_renderer.render.FrameScheduler
 import com.elitec.spatial_renderer.render.RenderBackend
@@ -13,7 +13,7 @@ import org.junit.Test
 class SpatialRuntimeFrameStateTest {
 
     @Test
-    fun `render frame forwards nodes and camera snapshot to backend`() {
+    fun `render frame forwards nodes lights and camera snapshot to backend`() {
         val backend = RecordingRenderBackend()
         val runtime = SpatialRuntime(
             renderBackend = backend,
@@ -25,18 +25,31 @@ class SpatialRuntimeFrameStateTest {
             cameraRuntime = SpatialCamera(),
         )
         val nodes = listOf(RenderableNode(meshId = "Sphere"))
+        val lights = listOf(
+            LightData(
+                dirX = 0.25f,
+                dirY = -1f,
+                dirZ = 0.5f,
+                intensity = 2f,
+                r = 1f,
+                g = 0.8f,
+                b = 0.6f,
+            )
+        )
         val camera = CameraSnapshot(yaw = 42f, pitch = -12f, zoom = 2f)
 
         runtime.onInitialize()
         runtime.renderFrame(
             frameTimeNanos = 123L,
             nodes = nodes,
+            lights = lights,
             cameraSnapshot = camera,
         )
 
         val frame = backend.frames.single()
         assertEquals(123L, frame.frameTimeNanos)
         assertEquals(nodes, frame.nodes)
+        assertEquals(lights, frame.lights)
         assertEquals(camera.yaw, frame.cameraState.yaw)
         assertEquals(camera.pitch, frame.cameraState.pitch)
         assertEquals(camera.zoom, frame.cameraState.zoom)
