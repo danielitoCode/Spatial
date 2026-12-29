@@ -1,17 +1,15 @@
 name: CI
 
-# Responsibility: don't let a broken change land. Builds, tests, and
-# publishes every module to the local Maven repository (never to Maven
-# Central) so publication wiring is exercised without needing release
-# secrets. Runs on every push and every PR into master.
+# Responsibility: don't let a broken change land. Every branch push and PR
+# runs repository verification and website checks. Publication remains
+# isolated in publish.yml and only runs for explicit releases.
 on:
   push:
     branches:
-      - master
-      - claude
+      - "**"
   pull_request:
     branches:
-      - master
+      - "**"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -39,9 +37,6 @@ jobs:
         run: yes | ${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
 
       - name: Install Android SDK 36 and build-tools
-        # ubuntu-latest ships older SDK versions. compileSdk 36 and
-        # build-tools 36.0.0 must be installed explicitly or the Android
-        # Gradle Plugin will fail at configuration time with "SDK not found".
         run: |
           ${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager \
             "platforms;android-36" \
@@ -51,11 +46,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Verify repository (build + test + publishToMavenLocal + artifact checks)
-        # spatialRelease is intentionally left unset here: signAllPublications()
-        # never runs in CI, so no signing key is required for this workflow.
-        # --no-configuration-cache: avoids non-deterministic CC failures from
-        # tasks that capture subproject references during configuration.
+      - name: Verify repository (build + tests + publishToMavenLocal + artifact checks)
         env:
           GRADLE_OPTS: "-Dfile.encoding=UTF-8 -Xmx4g -Xms512m"
         run: |
@@ -87,4 +78,3 @@ jobs:
 
       - name: Build website
         run: npm run build
-
