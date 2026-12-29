@@ -98,6 +98,7 @@ fun PlaygroundScreen(modifier: Modifier = Modifier) {
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             cameraText = cameraText,
+            lightCount = sceneLights.size,
             autoRotate = autoRotate,
             onAutoRotateChange = { autoRotate = it },
             showGrid = showGrid,
@@ -248,6 +249,7 @@ private fun PlaygroundScene(primitiveCount: Int, showGrid: Boolean, showModel: B
 private fun ControlPanel(
     modifier: Modifier = Modifier,
     cameraText: String,
+    lightCount: Int,
     autoRotate: Boolean,
     onAutoRotateChange: (Boolean) -> Unit,
     showGrid: Boolean,
@@ -273,6 +275,11 @@ private fun ControlPanel(
                 "Spatial Playground — primitives only"
             },
             style = MaterialTheme.typography.titleSmall,
+            fontFamily = FontFamily.Monospace,
+        )
+        Text(
+            "CORE2.0: $lightCount luces llegan a GL; shading pendiente de CORE2.1",
+            style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
         )
 
