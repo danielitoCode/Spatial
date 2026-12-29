@@ -224,10 +224,7 @@ class SpatialCamera(
 
     private fun sanitizeFinite(value: Float): Float = if (value.isFinite()) value else 0f
 
-    private fun normalize(snapshot: CameraSnapshot): CameraSnapshot = snapshot.copy(
-        pitch = snapshot.pitch.coerceIn(CameraSnapshot.MIN_PITCH_DEGREES, CameraSnapshot.MAX_PITCH_DEGREES),
-        zoom = snapshot.zoom.coerceIn(CameraSnapshot.MIN_ZOOM, CameraSnapshot.MAX_ZOOM),
-    )
+    private fun normalize(snapshot: CameraSnapshot): CameraSnapshot = snapshot.sanitized()
 }
 
 typealias CameraEasing = MotionEasing
