@@ -15,6 +15,9 @@ Each objective must be implemented, tested, documented, and validated before bei
 - [ ] **Define uniform contracts**: Establish typed, documented contracts for shader uniforms and attribute locations, including names, types, ownership, and update frequency. Avoid scattering raw uniform names across rendering code.
 - [ ] **Define coordinate spaces**: Document world, view, clip, and tangent spaces; define vector direction conventions, handedness, units, and transformation responsibilities for positions, directions, and normals.
 - [ ] **Establish backward compatibility**: Preserve existing `Scene`, `RenderFrame`, `SpatialMaterial`, and renderer consumers through compatible defaults or adapters. Existing flat-color scenes must continue rendering unchanged.
+- [ ] **Define and validate `LightData`**: Document world-space ray direction convention, finite non-zero direction, linear non-negative intensity/RGB, and HDR color support.
+- [ ] **Sanitize `CameraSnapshot`**: Replace non-finite yaw/pitch/zoom with stable defaults; clamp pitch and zoom; preserve finite yaw semantics.
+- [ ] **Verify source and binary-facing compatibility**: Test Kotlin and Java constructors, defaults, and legacy positional `RenderFrame` calls.
 
 **Acceptance criteria**
 - Frame data reaches renderer boundary without loss or mutation across queued and immediate frame paths.
@@ -119,10 +122,10 @@ Each objective must be implemented, tested, documented, and validated before bei
 
 ## Current status
 
-- **CORE2.0:** Implementation in progress. `RenderFrame` light field and Compose-to-runtime frame propagation are present on `Contracts_pipeline`; full validation is still pending. Uniform contracts, coordinate-space documentation, and complete backward-compatibility verification remain open.
+- **CORE2.0:** Implementation in progress. `RenderFrame` transports lights and borrowed GPU handles through runtime. `LightData` validation, `CameraSnapshot.sanitized()`, Java overloads, and Kotlin/Java/positional tests are now authored on `Contracts_pipeline`; validation awaits the next CI run. Uniform contracts and complete coordinate-space documentation remain open.
 - **CORE2.1–CORE2.5:** Planned; not started/accepted.
 - **Integration:** `Contracts_pipeline` has not yet been merged into `Core2`.
-- **CI:** Latest repository verification failed while compiling `spatial-compose/Scene3D.kt` due to unresolved `layout` and `CoreAlignment3D` references. Website verification passed. Resolve the compile failure and rerun CI before closing CORE2.0.
+- **CI:** Run #120 failed compiling `SpatialRuntimeFrameStateTest.kt`: missing `GpuResourceHandle` import and invariant generic list types. Test source corrected; rerun CI on latest branch head. Website verification passed in #120.
 
 *Status: 🛠️ In Progress*
 *Last Updated: 2026-12-29*
