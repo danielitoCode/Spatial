@@ -62,6 +62,7 @@ class SpatialRuntime(
                 nodes = nodes,
                 cameraState = cameraRuntime.snapshot(),
                 clearColor = snapshot.clearColor,
+                lights = lights,
             )
         )
     }
