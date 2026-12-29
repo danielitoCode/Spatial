@@ -17,23 +17,23 @@ class LightDataTest {
             b = 0f,
         )
 
-        assertEquals(2f, light.dirX)
-        assertEquals(-3f, light.dirY)
-        assertEquals(4f, light.intensity)
-        assertEquals(1.5f, light.r)
+        assertEquals(2f, light.dirX, 0f)
+        assertEquals(-3f, light.dirY, 0f)
+        assertEquals(4f, light.intensity, 0f)
+        assertEquals(1.5f, light.r, 0f)
     }
 
     @Test
     fun `defaults remain a valid downward white directional light`() {
         val light = LightData()
 
-        assertEquals(0f, light.dirX)
-        assertEquals(-1f, light.dirY)
-        assertEquals(0f, light.dirZ)
-        assertEquals(1f, light.intensity)
-        assertEquals(1f, light.r)
-        assertEquals(1f, light.g)
-        assertEquals(1f, light.b)
+        assertEquals(0f, light.dirX, 0f)
+        assertEquals(-1f, light.dirY, 0f)
+        assertEquals(0f, light.dirZ, 0f)
+        assertEquals(1f, light.intensity, 0f)
+        assertEquals(1f, light.r, 0f)
+        assertEquals(1f, light.g, 0f)
+        assertEquals(1f, light.b, 0f)
     }
 
     @Test
