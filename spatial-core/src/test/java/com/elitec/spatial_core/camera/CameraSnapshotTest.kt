@@ -14,9 +14,9 @@ class CameraSnapshotTest {
             source = CameraUpdateSource.Remote,
         ).sanitized()
 
-        assertEquals(0f, snapshot.yaw)
-        assertEquals(0f, snapshot.pitch)
-        assertEquals(1f, snapshot.zoom)
+        assertEquals(0f, snapshot.yaw, 0f)
+        assertEquals(0f, snapshot.pitch, 0f)
+        assertEquals(1f, snapshot.zoom, 0f)
         assertEquals(12L, snapshot.version)
         assertEquals(CameraUpdateSource.Remote, snapshot.source)
     }
@@ -29,7 +29,7 @@ class CameraSnapshotTest {
             zoom = 12f,
         ).sanitized()
 
-        assertEquals(725f, snapshot.yaw)
+        assertEquals(725f, snapshot.yaw, 0f)
         assertEquals(CameraSnapshot.MIN_PITCH_DEGREES, snapshot.pitch)
         assertEquals(CameraSnapshot.MAX_ZOOM, snapshot.zoom)
     }
