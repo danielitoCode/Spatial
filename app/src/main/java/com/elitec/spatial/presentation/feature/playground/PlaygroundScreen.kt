@@ -36,6 +36,7 @@ import com.elitec.spatial_compose.Modifier3D
 import com.elitec.spatial_compose.Scene
 import com.elitec.spatial_compose.rememberCameraState
 import com.elitec.spatial_compose_runtime_adapter.DefaultSceneRenderHostFactory
+import com.elitec.spatial_core.scene.LightData
 import com.elitec.spatial_units.deg
 import com.elitec.spatial_units.meters
 import kotlinx.coroutines.launch
@@ -63,6 +64,12 @@ fun PlaygroundScreen(modifier: Modifier = Modifier) {
     var zoomSlider by remember { mutableStateOf(1.25f) }
 
     val cameraSnapshot = cameraState.snapshot()
+    val sceneLights = remember {
+        listOf(
+            LightData(dirX = -0.35f, dirY = -1f, dirZ = -0.45f, intensity = 1.25f, r = 1f, g = 0.96f, b = 0.88f),
+            LightData(dirX = 0.6f, dirY = -0.25f, dirZ = 0.35f, intensity = 0.35f, r = 0.55f, g = 0.72f, b = 1f),
+        )
+    }
     val cameraText = "yaw=${"%.2f".format(cameraSnapshot.yaw)}  " +
         "pitch=${"%.2f".format(cameraSnapshot.pitch)}  " +
         "zoom=${"%.2f".format(cameraSnapshot.zoom)}"
@@ -76,6 +83,7 @@ fun PlaygroundScreen(modifier: Modifier = Modifier) {
             renderHostFactory = DefaultSceneRenderHostFactory,
             cameraState = cameraState,
             gestures = Gestures.orbitAndZoom(),
+            lights = sceneLights,
         ) {
             PlaygroundScene(
                 primitiveCount = primitiveCount,
