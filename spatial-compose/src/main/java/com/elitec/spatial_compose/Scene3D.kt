@@ -23,6 +23,7 @@ import com.elitec.spatial_compose.layout.Stack3D as CoreStack3D
 import com.elitec.spatial_compose.layout.Box3D as CoreBox3D
 import com.elitec.spatial_units.Distance
 import com.elitec.spatial_units.meters
+import com.elitec.spatial_core.scene.LightData
 
 /**
  * Core #1 exposes its Compose scene API from the root `com.elitec.spatial_compose` package.
@@ -123,6 +124,7 @@ public fun Scene(
     cameraState: CameraState = rememberCameraState(zoom = contentScale.toInitialZoom()),
     gestures: SceneGestures = Gestures.orbit(),
     backgroundColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Transparent,
+    lights: List<LightData> = emptyList(),
     content: @Composable () -> Unit,
 ) {
     ComponentScene(
@@ -131,6 +133,7 @@ public fun Scene(
         cameraState = cameraState,
         gestures = gestures,
         backgroundColor = backgroundColor,
+        lights = lights,
         content = content,
     )
 }
