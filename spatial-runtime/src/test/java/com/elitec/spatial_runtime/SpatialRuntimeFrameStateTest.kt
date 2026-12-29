@@ -5,6 +5,7 @@ import com.elitec.spatial_core.camera.CameraSnapshot
 import com.elitec.spatial_core.scene.LightData
 import com.elitec.spatial_core.scene.RenderableNode
 import com.elitec.spatial_renderer.render.FrameScheduler
+import com.elitec.spatial_renderer.render.GpuResourceHandle
 import com.elitec.spatial_renderer.render.RenderBackend
 import com.elitec.spatial_renderer.render.RenderFrame
 import org.junit.Assert.assertEquals
@@ -104,7 +105,7 @@ class SpatialRuntimeFrameStateTest {
             frameTimeNanos = 456L,
             nodes = emptyList(),
             cameraSnapshot = CameraSnapshot(),
-            resources = listOf(resource),
+            resources = listOf<GpuResourceHandle>(resource),
         )
 
         assertEquals(listOf(resource), backend.frames.single().resources)
@@ -116,7 +117,7 @@ class SpatialRuntimeFrameStateTest {
         var scheduledCallback: ((RenderFrame) -> Unit)? = null
         val backend = RecordingRenderBackend()
         val resource = RecordingGpuResourceHandle("buffer-1")
-        val mutableResources = mutableListOf(resource)
+        val mutableResources = mutableListOf<GpuResourceHandle>(resource)
         val runtime = SpatialRuntime(
             renderBackend = backend,
             frameScheduler = object : FrameScheduler {
