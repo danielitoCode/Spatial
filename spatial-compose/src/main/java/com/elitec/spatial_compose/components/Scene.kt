@@ -31,6 +31,7 @@ import com.elitec.spatial_compose.scene.toRenderableNode
 import com.elitec.spatial_compose.state.CameraState
 import com.elitec.spatial_compose.state.rememberCameraState
 import com.elitec.spatial_core.camera.CameraUpdateSource
+import com.elitec.spatial_core.scene.LightData
 
 @Composable
 fun Scene(
@@ -39,6 +40,7 @@ fun Scene(
     cameraState: CameraState = rememberCameraState(),
     gestures: SceneGestures = Gestures.orbit(),
     backgroundColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Transparent,
+    lights: List<LightData> = emptyList(),
     content: @Composable () -> Unit,
 ) {
     val sceneNodes = rememberSceneGraph(content)
@@ -85,7 +87,7 @@ fun Scene(
                 // SideEffect / update below push the real scene once nodes exist; the host still
                 // queues safely if GL is not ready.
                 if (renderableNodes.isNotEmpty()) {
-                    host.renderSceneFrame(renderableNodes, cameraSnapshot, clearColor)
+                    host.renderSceneFrame(renderableNodes, cameraSnapshot, clearColor, lights)
                 }
             }.view
         },
@@ -93,7 +95,7 @@ fun Scene(
             renderHostHolder.dispose()
         },
         update = {
-            renderHostHolder.host?.renderSceneFrame(renderableNodes, cameraSnapshot, clearColor)
+            renderHostHolder.host?.renderSceneFrame(renderableNodes, cameraSnapshot, clearColor, lights)
         },
     )
 
