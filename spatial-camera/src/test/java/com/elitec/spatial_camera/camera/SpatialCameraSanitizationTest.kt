@@ -16,9 +16,9 @@ class SpatialCameraSanitizationTest {
         )
 
         val snapshot = camera.snapshot()
-        assertEquals(0f, snapshot.yaw)
-        assertEquals(0f, snapshot.pitch)
-        assertEquals(1f, snapshot.zoom)
+        assertEquals(0f, snapshot.yaw, 0f)
+        assertEquals(0f, snapshot.pitch, 0f)
+        assertEquals(1f, snapshot.zoom, 0f)
     }
 
     @Test
@@ -33,7 +33,7 @@ class SpatialCameraSanitizationTest {
         )
 
         val snapshot = camera.snapshot()
-        assertEquals(0f, snapshot.yaw)
+        assertEquals(0f, snapshot.yaw, 0f)
         assertEquals(CameraSnapshot.MAX_PITCH_DEGREES, snapshot.pitch)
         assertEquals(CameraSnapshot.MIN_ZOOM, snapshot.zoom)
     }
