@@ -53,7 +53,7 @@ interface GpuResourceHandle {
  * Las listas son snapshots superficiales; runtime y renderer copian colecciones al cruzar límites
  * asíncronos. Los objetos contenidos siguen perteneciendo a sus respectivos propietarios.
  */
-data class RenderFrame(
+data class RenderFrame @JvmOverloads constructor(
     val frameTimeNanos: Long,
     val nodes: List<RenderableNode> = emptyList(),
     val resources: List<GpuResourceHandle> = emptyList(),
