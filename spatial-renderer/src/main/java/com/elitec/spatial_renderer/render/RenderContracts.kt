@@ -14,20 +14,31 @@ interface RenderBackend {
  * Contrato mínimo para agendar el siguiente frame.
  *
  * [cancel] permite a un host cancelar un callback pendiente durante su `dispose()`/lifecycle
- * teardown, para que un [ChoreographerFrameScheduler]-like scheduler no dispare `onFrame` sobre una
- * instancia ya descartada (limitación no bloqueante detectada en la auditoría del ítem 1.1: no había
- * forma de cancelar un `postFrameCallback` en vuelo). Tiene un default no-op para no romper
- * implementaciones existentes que no necesiten cancelación (p. ej. `ImmediateFrameScheduler`, que es
- * síncrono y no tiene nada en vuelo que cancelar).
+ * teardown, para que un scheduler no dispare `onFrame` sobre una instancia descartada.
+ * Tiene default no-op para preservar implementaciones existentes.
  */
 interface FrameScheduler {
     fun requestFrame(onFrame: (RenderFrame) -> Unit)
     fun cancel() {}
 }
 
-/** Handle opaco de recursos GPU para evitar filtrar implementación concreta. */
+/**
+ * Referencia opaca a un recurso GPU.
+ *
+ * Ownership:
+ * - La instancia que crea/adquiere el handle es su único propietario y responsable de liberarlo.
+ * - Frames, runtime y renderer sólo reciben referencias prestadas; nunca adquieren ownership.
+ * - El propietario debe coordinar `release()` con el hilo/contexto GL que creó el recurso.
+ * - `release()` debe ser idempotente. Tras liberación, el handle no puede volver a usarse.
+ * - El propietario debe mantener el recurso vivo mientras cualquier frame encolado pueda consumirlo.
+ *
+ * El renderer puede conservar temporalmente la referencia, pero al descartar un frame o perderse
+ * el contexto sólo elimina esa referencia: nunca llama a `release()`.
+ */
 interface GpuResourceHandle {
     val id: String
+
+    /** Libera recurso bajo responsabilidad exclusiva del propietario; debe ser idempotente. */
     fun release()
 }
 
@@ -35,11 +46,11 @@ interface GpuResourceHandle {
  * Snapshot de datos consumidos durante un frame de render.
  *
  * [frameTimeNanos] es timestamp monotónico de frame (nanosegundos), no hora de pared.
- * [resources] son referencias prestadas: incluirlas no transfiere propiedad ni autoriza al backend
- * a liberarlas. El ciclo de vida permanece bajo control del propietario del recurso.
- * [lights] transporta contratos de luz desde Compose/runtime hasta backend. Su valor por defecto
- * conserva compatibilidad con escenas y consumidores que todavía no proporcionan iluminación.
- * Las listas forman una instantánea superficial; productores no deben mutarlas tras enviarlas.
+ * [resources] contiene referencias GPU prestadas: incluirlas no transfiere propiedad ni autoriza
+ * al backend a liberarlas. El propietario debe mantenerlas vivas hasta terminar su consumo.
+ * [lights] transporta contratos de luz hasta backend; vacío por defecto preserva escenas legacy.
+ * Las listas son snapshots superficiales; runtime y renderer copian colecciones al cruzar límites
+ * asíncronos. Los objetos contenidos siguen perteneciendo a sus respectivos propietarios.
  */
 data class RenderFrame(
     val frameTimeNanos: Long,

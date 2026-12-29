@@ -13,6 +13,7 @@ import com.elitec.spatial_core.scene.RenderableNode
 import com.elitec.spatial_gesture.OrbitGestureDelta
 import com.elitec.spatial_gesture.PinchZoomDelta
 import com.elitec.spatial_renderer.render.FrameScheduler
+import com.elitec.spatial_renderer.render.GpuResourceHandle
 import com.elitec.spatial_renderer.render.RenderBackend
 import com.elitec.spatial_renderer.render.RenderFrame
 
@@ -24,10 +25,6 @@ class SpatialRuntime(
 
     private var initialized = false
 
-    /**
-     * Viewport aspect ratio (width / height), synced from `onSurfaceChanged` via the render host.
-     * Defaults to 1:1 until the surface reports its real size, matching the renderer's own default.
-     */
     @Volatile private var aspectRatio: Float = 1f
 
     override fun onInitialize() {
@@ -52,6 +49,7 @@ class SpatialRuntime(
         nodes: List<RenderableNode>,
         lights: List<LightData> = emptyList(),
         cameraSnapshot: CameraSnapshot,
+        resources: List<GpuResourceHandle> = emptyList(),
     ) {
         if (!initialized) return
 
@@ -59,10 +57,11 @@ class SpatialRuntime(
         renderBackend.render(
             RenderFrame(
                 frameTimeNanos = snapshot.frameTimeNanos,
-                nodes = nodes,
+                nodes = nodes.toList(),
+                resources = resources.toList(),
                 cameraState = cameraRuntime.snapshot(),
                 clearColor = snapshot.clearColor,
-                lights = lights,
+                lights = lights.toList(),
             )
         )
     }
@@ -73,6 +72,7 @@ class SpatialRuntime(
         lights: List<LightData> = emptyList(),
         cameraSnapshot: CameraSnapshot,
         clearColor: Color4 = Color4.TRANSPARENT,
+        resources: List<GpuResourceHandle> = emptyList(),
     ) {
         onFrame(
             snapshot = buildOrbitFrameSnapshot(
@@ -84,30 +84,42 @@ class SpatialRuntime(
             nodes = nodes,
             lights = lights,
             cameraSnapshot = cameraSnapshot,
+            resources = resources,
         )
     }
 
+    /**
+     * Encola frame con snapshot independiente de colecciones.
+     *
+     * Los handles GPU siguen siendo prestados: quien llama debe mantenerlos vivos hasta que el
+     * callback agendado termine de consumir el frame. Shutdown cancela callback pendiente, pero
+     * no libera handles porque runtime no es su propietario.
+     */
     fun requestFrame(
         nodes: List<RenderableNode>,
         lights: List<LightData> = emptyList(),
         cameraSnapshot: CameraSnapshot,
         clearColor: Color4 = Color4.TRANSPARENT,
+        resources: List<GpuResourceHandle> = emptyList(),
     ) {
+        val capturedNodes = nodes.toList()
+        val capturedLights = lights.toList()
+        val capturedResources = resources.toList()
         frameScheduler.requestFrame { scheduledFrame ->
             renderFrame(
                 frameTimeNanos = scheduledFrame.frameTimeNanos,
-                nodes = nodes,
-                lights = lights,
+                nodes = capturedNodes,
+                lights = capturedLights,
                 cameraSnapshot = cameraSnapshot,
                 clearColor = clearColor,
+                resources = capturedResources,
             )
         }
     }
 
     override fun onShutdown() {
         initialized = false
-        // Item 1.1 follow-up: cancel any in-flight postFrameCallback so it can't fire against a
-        // torn-down runtime/renderer after shutdown.
+        // Cancelar callbacks en vuelo; runtime no libera recursos prestados.
         frameScheduler.cancel()
     }
 

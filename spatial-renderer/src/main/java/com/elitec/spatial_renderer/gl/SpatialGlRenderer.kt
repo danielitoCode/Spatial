@@ -52,9 +52,10 @@ class SpatialGlRenderer : GLSurfaceView.Renderer {
     /** Applies complete frame snapshot on GL thread; resource handles remain caller-owned. */
     fun updateFrame(frame: RenderFrame) {
         frameTimeNanos = frame.frameTimeNanos
-        nodes = frame.nodes
-        lights = frame.lights
-        frameResources = frame.resources
+        nodes = frame.nodes.toList()
+        lights = frame.lights.toList()
+        // Borrowed handles only. Renderer drops references; resource owner performs release().
+        frameResources = frame.resources.toList()
         cameraSnapshot = frame.cameraState
         frameClearColor = frame.clearColor
         if (BuildConfig.DEBUG) {
@@ -301,6 +302,8 @@ class SpatialGlRenderer : GLSurfaceView.Renderer {
     }
 
     fun releaseGlResources() {
+        // Drop borrowed references on context teardown; never release caller-owned handles.
+        frameResources = emptyList()
         meshBuffers.values.forEach { it.release() }
         meshBuffers.clear()
 

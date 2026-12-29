@@ -8,6 +8,7 @@ import com.elitec.spatial_renderer.render.FrameScheduler
 import com.elitec.spatial_renderer.render.RenderBackend
 import com.elitec.spatial_renderer.render.RenderFrame
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class SpatialRuntimeFrameStateTest {
@@ -81,6 +82,70 @@ class SpatialRuntimeFrameStateTest {
         assertEquals(nodes, frame.nodes)
         assertEquals(lights, frame.lights)
         assertEquals(camera, frame.cameraState)
+    }
+
+
+    @Test
+    fun `runtime forwards borrowed gpu handles to backend without releasing them`() {
+        val backend = RecordingRenderBackend()
+        val resource = RecordingGpuResourceHandle("texture-1")
+        val runtime = SpatialRuntime(
+            renderBackend = backend,
+            frameScheduler = object : FrameScheduler {
+                override fun requestFrame(onFrame: (RenderFrame) -> Unit) {
+                    onFrame(RenderFrame(frameTimeNanos = 1L))
+                }
+            },
+            cameraRuntime = SpatialCamera(),
+        )
+
+        runtime.onInitialize()
+        runtime.renderFrame(
+            frameTimeNanos = 456L,
+            nodes = emptyList(),
+            cameraSnapshot = CameraSnapshot(),
+            resources = listOf(resource),
+        )
+
+        assertEquals(listOf(resource), backend.frames.single().resources)
+        assertFalse(resource.released)
+    }
+
+    @Test
+    fun `scheduled frame snapshots resource collection and keeps ownership with caller`() {
+        var scheduledCallback: ((RenderFrame) -> Unit)? = null
+        val backend = RecordingRenderBackend()
+        val resource = RecordingGpuResourceHandle("buffer-1")
+        val mutableResources = mutableListOf(resource)
+        val runtime = SpatialRuntime(
+            renderBackend = backend,
+            frameScheduler = object : FrameScheduler {
+                override fun requestFrame(onFrame: (RenderFrame) -> Unit) {
+                    scheduledCallback = onFrame
+                }
+            },
+            cameraRuntime = SpatialCamera(),
+        )
+
+        runtime.onInitialize()
+        runtime.requestFrame(
+            nodes = emptyList(),
+            cameraSnapshot = CameraSnapshot(),
+            resources = mutableResources,
+        )
+        mutableResources.clear()
+        scheduledCallback!!.invoke(RenderFrame(frameTimeNanos = 2L))
+
+        assertEquals(listOf(resource), backend.frames.single().resources)
+        assertFalse(resource.released)
+    }
+
+    private class RecordingGpuResourceHandle(override val id: String) : GpuResourceHandle {
+        var released = false
+
+        override fun release() {
+            if (!released) released = true
+        }
     }
 
     private class RecordingRenderBackend : RenderBackend {
