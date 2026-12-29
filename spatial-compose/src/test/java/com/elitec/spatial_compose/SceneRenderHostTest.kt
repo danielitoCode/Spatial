@@ -36,6 +36,19 @@ class SceneRenderHostTest {
     }
 
     @Test
+    fun `scene frame dispatch remains compatible when no lights are supplied`() {
+        val host = RecordingSceneRenderHost()
+
+        host.renderSceneFrame(
+            nodes = listOf(RenderableNode(meshId = "Cube")),
+            cameraSnapshot = CameraSnapshot(),
+        )
+
+        assertEquals(emptyList<LightData>(), host.lights)
+        assertEquals(listOf("nodes", "lights", "camera", "requestFrame"), host.events)
+    }
+
+    @Test
     fun `host holder disposes current host when scene leaves composition`() {
         val host = RecordingSceneRenderHost()
         val holder = SceneRenderHostHolder().apply {
