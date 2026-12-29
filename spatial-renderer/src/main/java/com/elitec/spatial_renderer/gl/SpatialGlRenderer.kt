@@ -57,6 +57,9 @@ class SpatialGlRenderer : GLSurfaceView.Renderer {
         frameResources = frame.resources
         cameraSnapshot = frame.cameraState
         frameClearColor = frame.clearColor
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, "updateFrame: timeNanos=$frameTimeNanos nodes=${nodes.size} lights=${lights.size} resources=${frameResources.size}")
+        }
     }
 
     fun updateNodes(newNodes: List<RenderableNode>) {
