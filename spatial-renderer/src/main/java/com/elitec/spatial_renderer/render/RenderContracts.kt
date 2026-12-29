@@ -14,8 +14,9 @@ interface RenderBackend {
  * Contrato mínimo para agendar el siguiente frame.
  *
  * [cancel] permite a un host cancelar un callback pendiente durante su `dispose()`/lifecycle
- * teardown, para que un scheduler no dispare `onFrame` sobre una instancia descartada.
- * Tiene default no-op para preservar implementaciones existentes.
+ * teardown, para que un [ChoreographerFrameScheduler]-like scheduler no dispare `onFrame` sobre una
+ * instancia ya descartada. Tiene un default no-op para preservar implementaciones existentes que no
+ * necesiten cancelación (p. ej. `ImmediateFrameScheduler`, que es síncrono).
  */
 interface FrameScheduler {
     fun requestFrame(onFrame: (RenderFrame) -> Unit)

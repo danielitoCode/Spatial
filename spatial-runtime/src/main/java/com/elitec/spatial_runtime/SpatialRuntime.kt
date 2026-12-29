@@ -25,6 +25,10 @@ class SpatialRuntime(
 
     private var initialized = false
 
+    /**
+     * Viewport aspect ratio (width / height), synced from `onSurfaceChanged` via the render host.
+     * Defaults to 1:1 until the surface reports its real size, matching the renderer's own default.
+     */
     @Volatile private var aspectRatio: Float = 1f
 
     override fun onInitialize() {
