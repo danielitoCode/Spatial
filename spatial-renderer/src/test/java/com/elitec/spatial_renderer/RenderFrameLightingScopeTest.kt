@@ -1,22 +1,26 @@
 package com.elitec.spatial_renderer
 
 import com.elitec.spatial_renderer.render.RenderFrame
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RenderFrameLightingScopeTest {
 
     @Test
-    fun `render frame does not transport active lights for Core 1`() {
+    fun `render frame exposes light transport for Core 2`() {
         val renderFrameProperties = RenderFrame::class.java.declaredFields.map { it.name }
 
-        assertFalse(
-            "Core #1 render frames must not expose active light transport",
+        assertTrue(
+            "Core #2 render frames must expose light transport",
             renderFrameProperties.contains("lights"),
         )
-        assertFalse(
-            "Core #1 render frames must not expose active light state",
-            renderFrameProperties.contains("lightState"),
-        )
+    }
+
+    @Test
+    fun `render frame defaults to no lights for compatibility`() {
+        val frame = RenderFrame(frameTimeNanos = 0L)
+
+        assertEquals(emptyList<Any>(), frame.lights)
     }
 }
