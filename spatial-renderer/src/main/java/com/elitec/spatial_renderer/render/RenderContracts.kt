@@ -31,10 +31,17 @@ interface GpuResourceHandle {
     fun release()
 }
 
+/**
+ * Snapshot inmutable de datos consumidos durante un frame de render.
+ *
+ * [lights] transporta contratos de luz desde la escena hasta el backend. Su valor por defecto
+ * conserva compatibilidad con escenas y consumidores que todavía no proporcionan iluminación.
+ */
 data class RenderFrame(
     val frameTimeNanos: Long,
     val nodes: List<RenderableNode> = emptyList(),
     val resources: List<GpuResourceHandle> = emptyList(),
     val cameraState: CameraSnapshot = CameraSnapshot(),
     val clearColor: Color4 = Color4.TRANSPARENT,
+    val lights: List<LightData> = emptyList(),
 )
