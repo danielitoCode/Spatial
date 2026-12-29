@@ -103,7 +103,7 @@ fun Scene(
     // Guarantee a frame request even if AndroidView's update block is skipped in edge cases.
     SideEffect {
         if (renderableNodes.isNotEmpty()) {
-            renderHostHolder.host?.renderSceneFrame(renderableNodes, cameraSnapshot, clearColor)
+            renderHostHolder.host?.renderSceneFrame(renderableNodes, cameraSnapshot, clearColor, lights)
         }
     }
 
