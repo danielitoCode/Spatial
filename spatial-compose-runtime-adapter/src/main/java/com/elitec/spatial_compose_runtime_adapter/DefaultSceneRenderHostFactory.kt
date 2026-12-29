@@ -7,6 +7,7 @@ import com.elitec.spatial_camera.camera.SpatialCamera
 import com.elitec.spatial_compose.scene.SceneRenderHost
 import com.elitec.spatial_compose.scene.SceneRenderHostFactory
 import com.elitec.spatial_core.camera.CameraSnapshot
+import com.elitec.spatial_core.scene.LightData
 import com.elitec.spatial_core.scene.RenderableNode
 import com.elitec.spatial_renderer.adapter.ChoreographerFrameScheduler
 import com.elitec.spatial_renderer.gl.SpatialGlRenderTarget
@@ -25,6 +26,7 @@ public class SpatialRuntimeSceneRenderHost(context: Context) : SceneRenderHost {
         cameraRuntime = runtimeCamera,
     )
     private var pendingNodes: List<RenderableNode> = emptyList()
+    private var pendingLights: List<LightData> = emptyList()
     private var pendingCameraSnapshot: CameraSnapshot = runtimeCamera.snapshot()
     private var pendingClearColor: com.elitec.spatial_core.render.Color4 =
         com.elitec.spatial_core.render.Color4(0f, 0f, 0f, 0f)
@@ -71,11 +73,13 @@ public class SpatialRuntimeSceneRenderHost(context: Context) : SceneRenderHost {
             glReady = false
             if (pendingNodes.isNotEmpty()) {
                 val nodes = pendingNodes
+                val lights = pendingLights
                 val camera = pendingCameraSnapshot
                 val clear = pendingClearColor
                 queuedFrame = {
                     runtime.requestFrame(
                         nodes = nodes,
+                        lights = lights,
                         cameraSnapshot = camera,
                         clearColor = clear,
                     )
@@ -100,6 +104,10 @@ public class SpatialRuntimeSceneRenderHost(context: Context) : SceneRenderHost {
         pendingNodes = nodes
     }
 
+    override fun updateLights(lights: List<LightData>) {
+        pendingLights = lights
+    }
+
     override fun updateCamera(cameraSnapshot: CameraSnapshot) {
         pendingCameraSnapshot = cameraSnapshot
     }
@@ -118,6 +126,7 @@ public class SpatialRuntimeSceneRenderHost(context: Context) : SceneRenderHost {
         // Snapshot pending data at enqueue time so surface-ready replay does not observe a later
         // empty list from an intermediate recomposition.
         val capturedNodes = pendingNodes
+        val capturedLights = pendingLights
         val capturedCamera = pendingCameraSnapshot
         val capturedClearColor = pendingClearColor
         val shouldRunNow = synchronized(readyLock) {
@@ -127,6 +136,7 @@ public class SpatialRuntimeSceneRenderHost(context: Context) : SceneRenderHost {
                 queuedFrame = {
                     runtime.requestFrame(
                         nodes = capturedNodes,
+                        lights = capturedLights,
                         cameraSnapshot = capturedCamera,
                         clearColor = capturedClearColor,
                     )
@@ -142,6 +152,7 @@ public class SpatialRuntimeSceneRenderHost(context: Context) : SceneRenderHost {
     private fun requestFrameInternal() {
         runtime.requestFrame(
             nodes = pendingNodes,
+            lights = pendingLights,
             cameraSnapshot = pendingCameraSnapshot,
             clearColor = pendingClearColor,
         )
