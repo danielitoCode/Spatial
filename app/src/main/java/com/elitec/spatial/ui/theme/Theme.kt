@@ -1,6 +1,5 @@
 package com.elitec.spatial.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -12,41 +11,67 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+/**
+ * Brand dark scheme — source of truth for Core 1 UI chrome
+ * (nav bar, cards, buttons). Keeps purple-navy / lavender identity.
+ */
 private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFB694FF),
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-    background = Color(0xFF050509),
-    onBackground = Color.White,
-    surface = Color(0xFF1D1840),
-    onSurface = Color.White,
+    primary = SpatialPrimary,
+    onPrimary = SpatialOnPrimary,
+    primaryContainer = SpatialPrimaryContainer,
+    onPrimaryContainer = SpatialOnSurface,
+    secondary = SpatialSecondary,
+    onSecondary = SpatialOnPrimary,
+    tertiary = SpatialTertiary,
+    onTertiary = SpatialOnPrimary,
+    background = SpatialBackground,
+    onBackground = SpatialOnBackground,
+    surface = SpatialSurface,
+    onSurface = SpatialOnSurface,
+    surfaceVariant = SpatialSurfaceContainer,
+    onSurfaceVariant = SpatialOnSurfaceVariant,
+    surfaceContainer = SpatialSurfaceContainer,
+    surfaceContainerHigh = SpatialSurfaceContainerHigh,
+    surfaceContainerHighest = SpatialSurfaceContainerHigh,
+    surfaceContainerLow = SpatialSurface,
+    surfaceContainerLowest = SpatialBackground,
+    outline = SpatialOutline,
+    outlineVariant = SpatialOutlineVariant,
+    inverseSurface = SpatialOnSurface,
+    inverseOnSurface = SpatialBackground,
+    inversePrimary = SpatialPrimaryLight,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF5A4D9C),
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    background = Color(0xFF36F9FF),
-    onBackground = Color(0xFF050509),
-    surface = Color(0xFF4193FF),
-    onSurface = Color.Black
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = SpatialPrimaryLight,
     onPrimary = Color.White,
+    primaryContainer = SpatialSurfaceLight,
+    onPrimaryContainer = SpatialOnSurfaceLight,
+    secondary = PurpleGrey40,
     onSecondary = Color.White,
+    tertiary = Pink40,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = SpatialBackgroundLight,
+    onBackground = SpatialOnBackgroundLight,
+    surface = SpatialSurfaceLight,
+    onSurface = SpatialOnSurfaceLight,
+    surfaceVariant = SpatialSurfaceLight,
+    onSurfaceVariant = PurpleGrey40,
+    surfaceContainer = SpatialSurfaceLight,
+    surfaceContainerHigh = Color(0xFFDCD6FF),
+    surfaceContainerHighest = Color(0xFFD0C8FF),
+    outline = PurpleGrey40,
+    outlineVariant = Color(0xFFC8C0E0),
 )
 
 @Composable
 fun SpatialTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    /**
+     * Dynamic color follows wallpaper and washes out Spatial brand chrome
+     * in dark mode. Default false so tokens stay aligned with cards/buttons.
+     */
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -54,7 +79,6 @@ fun SpatialTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
