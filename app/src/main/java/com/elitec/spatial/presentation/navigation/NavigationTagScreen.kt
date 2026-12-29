@@ -61,6 +61,7 @@ fun NavigationTagScreen(
         containerColor = Color.Transparent,
         modifier = modifier.fillMaxSize(),
         bottomBar = {
+            // Elevated dark chrome — same surface language as shape cards, not onBackground (white).
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
