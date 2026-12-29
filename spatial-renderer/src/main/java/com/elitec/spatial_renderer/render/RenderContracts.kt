@@ -32,10 +32,14 @@ interface GpuResourceHandle {
 }
 
 /**
- * Snapshot inmutable de datos consumidos durante un frame de render.
+ * Snapshot de datos consumidos durante un frame de render.
  *
- * [lights] transporta contratos de luz desde la escena hasta el backend. Su valor por defecto
+ * [frameTimeNanos] es timestamp monotónico de frame (nanosegundos), no hora de pared.
+ * [resources] son referencias prestadas: incluirlas no transfiere propiedad ni autoriza al backend
+ * a liberarlas. El ciclo de vida permanece bajo control del propietario del recurso.
+ * [lights] transporta contratos de luz desde Compose/runtime hasta backend. Su valor por defecto
  * conserva compatibilidad con escenas y consumidores que todavía no proporcionan iluminación.
+ * Las listas forman una instantánea superficial; productores no deben mutarlas tras enviarlas.
  */
 data class RenderFrame(
     val frameTimeNanos: Long,
