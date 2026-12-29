@@ -12,6 +12,8 @@ import javax.microedition.khronos.opengles.GL10
 import com.elitec.spatial_core.render.Color4
 import com.elitec.spatial_core.scene.LightData
 import com.elitec.spatial_core.scene.RenderableNode
+import com.elitec.spatial_renderer.render.RenderFrame
+import com.elitec.spatial_renderer.render.GpuResourceHandle
 import com.elitec.spatial_geometry.GlobalMeshRegistry
 import com.elitec.spatial_geometry.MeshData
 import com.elitec.spatial_geometry.MeshDrawMode
@@ -23,6 +25,8 @@ class SpatialGlRenderer : GLSurfaceView.Renderer {
     private var programId: Int = 0
     private var nodes: List<RenderableNode> = emptyList()
     private var lights: List<LightData> = emptyList()
+    private var frameResources: List<GpuResourceHandle> = emptyList()
+    private var frameTimeNanos: Long = 0L
     private var cameraSnapshot: CameraSnapshot = CameraSnapshot()
     private var aspectRatio: Float = 1f
     private var uniforms: UniformLocations? = null
@@ -43,6 +47,16 @@ class SpatialGlRenderer : GLSurfaceView.Renderer {
         if (BuildConfig.DEBUG) {
             Log.d(TAG, "resetSurfaceReadyGate: re-armed, will fire onSurfaceReadyCallback on next onSurfaceChanged")
         }
+    }
+
+    /** Applies complete frame snapshot on GL thread; resource handles remain caller-owned. */
+    fun updateFrame(frame: RenderFrame) {
+        frameTimeNanos = frame.frameTimeNanos
+        nodes = frame.nodes
+        lights = frame.lights
+        frameResources = frame.resources
+        cameraSnapshot = frame.cameraState
+        frameClearColor = frame.clearColor
     }
 
     fun updateNodes(newNodes: List<RenderableNode>) {
