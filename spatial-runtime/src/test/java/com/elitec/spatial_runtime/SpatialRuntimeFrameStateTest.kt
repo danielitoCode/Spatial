@@ -55,6 +55,34 @@ class SpatialRuntimeFrameStateTest {
         assertEquals(camera.zoom, frame.cameraState.zoom)
     }
 
+    @Test
+    fun `scheduled frame preserves nodes and lights until backend dispatch`() {
+        var scheduledCallback: ((RenderFrame) -> Unit)? = null
+        val backend = RecordingRenderBackend()
+        val runtime = SpatialRuntime(
+            renderBackend = backend,
+            frameScheduler = object : FrameScheduler {
+                override fun requestFrame(onFrame: (RenderFrame) -> Unit) {
+                    scheduledCallback = onFrame
+                }
+            },
+            cameraRuntime = SpatialCamera(),
+        )
+        val nodes = listOf(RenderableNode(meshId = "Sphere"))
+        val lights = listOf(LightData(dirX = 0.2f, dirY = -1f, intensity = 0.8f))
+        val camera = CameraSnapshot(yaw = 15f, pitch = -5f, zoom = 1.2f)
+
+        runtime.onInitialize()
+        runtime.requestFrame(nodes = nodes, lights = lights, cameraSnapshot = camera)
+        scheduledCallback!!.invoke(RenderFrame(frameTimeNanos = 9876L))
+
+        val frame = backend.frames.single()
+        assertEquals(9876L, frame.frameTimeNanos)
+        assertEquals(nodes, frame.nodes)
+        assertEquals(lights, frame.lights)
+        assertEquals(camera, frame.cameraState)
+    }
+
     private class RecordingRenderBackend : RenderBackend {
         val frames = mutableListOf<RenderFrame>()
 
