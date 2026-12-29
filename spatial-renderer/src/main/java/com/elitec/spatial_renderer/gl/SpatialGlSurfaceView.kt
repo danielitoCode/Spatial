@@ -108,9 +108,7 @@ class SpatialGlSurfaceView @JvmOverloads constructor(
             if (BuildConfig.DEBUG) {
                 Log.d(TAG, "render(frame): GL queue received ${frame.nodes.size} nodes")
             }
-            spatialRenderer.updateClearColor(frame.clearColor)
-            spatialRenderer.updateNodes(frame.nodes)
-            spatialRenderer.updateCamera(frame.cameraState)
+            spatialRenderer.updateFrame(frame)
             requestRender()
         }
     }
