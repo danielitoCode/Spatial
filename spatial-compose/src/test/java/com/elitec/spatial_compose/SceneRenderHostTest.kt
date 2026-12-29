@@ -5,6 +5,7 @@ import com.elitec.spatial_compose.scene.SceneRenderHost
 import com.elitec.spatial_compose.scene.SceneRenderHostHolder
 import com.elitec.spatial_compose.scene.renderSceneFrame
 import com.elitec.spatial_core.camera.CameraSnapshot
+import com.elitec.spatial_core.scene.LightData
 import com.elitec.spatial_core.scene.MaterialData
 import com.elitec.spatial_core.scene.RenderableNode
 import org.junit.Assert.assertEquals
@@ -15,19 +16,21 @@ import org.junit.Test
 class SceneRenderHostTest {
 
     @Test
-    fun `scene frame dispatch sends nodes camera then frame request`() {
+    fun `scene frame dispatch sends nodes lights camera then frame request`() {
         val node = RenderableNode(
             meshId = "Cube",
             material = MaterialData(r = 1f, g = 0f, b = 0f),
         )
         val nodes = listOf(node)
+        val lights = listOf(LightData(dirY = -1f, intensity = 1.5f))
         val camera = CameraSnapshot(yaw = 30f, pitch = -15f, zoom = 1.5f)
         val host = RecordingSceneRenderHost()
 
-        host.renderSceneFrame(nodes, camera)
+        host.renderSceneFrame(nodes, camera, lights = lights)
 
-        assertEquals(listOf("nodes", "camera", "requestFrame"), host.events)
+        assertEquals(listOf("nodes", "lights", "camera", "requestFrame"), host.events)
         assertSame(nodes, host.nodes)
+        assertSame(lights, host.lights)
         assertEquals(camera, host.cameraSnapshot)
         assertEquals(1, host.requestFrameCount)
     }
@@ -49,6 +52,7 @@ class SceneRenderHostTest {
     private class RecordingSceneRenderHost : SceneRenderHost {
         val events = mutableListOf<String>()
         var nodes: List<RenderableNode>? = null
+        var lights: List<LightData>? = null
         var cameraSnapshot: CameraSnapshot? = null
         var requestFrameCount = 0
         var disposeCount = 0
@@ -59,6 +63,11 @@ class SceneRenderHostTest {
         override fun updateScene(nodes: List<RenderableNode>) {
             events += "nodes"
             this.nodes = nodes
+        }
+
+        override fun updateLights(lights: List<LightData>) {
+            events += "lights"
+            this.lights = lights
         }
 
         override fun updateCamera(cameraSnapshot: CameraSnapshot) {
